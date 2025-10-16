@@ -1,19 +1,22 @@
 # AVA MCP Server – Gmail Draft Tool
 
-This project implements a minimal [Model Context Protocol (MCP)] server named **AVA**, exposing a single tool: `write_email_draft`.
+This project implements a minimal Model Context Protocol (MCP) server named **AVA**, exposing a single tool: `write_email_draft`.
 
-The tool is specifically designed to create **Gmail drafts**, allowing AI agents like Claude to generate structured email content and save it directly to your Gmail account — without sending anything. This enables safe, reviewable automation of email workflows, such as follow-ups, summaries, or outreach messages.
+The tool creates **Gmail drafts** from structured input, allowing AI agents like Claude to generate email content safely — without sending anything. This enables reviewable automation for follow-ups, summaries, or outreach.
 
-It integrates with the Gmail API using OAuth2 authentication, ensuring secure access and user control. The server receives structured tool calls and responds with metadata including the draft ID, making it ideal for real-world AI integrations.
+It integrates with the Gmail API using OAuth2 authentication, ensuring secure access and user control. The server responds with metadata including the draft ID, making it ideal for real-world AI workflows.
 
 ---
 
-##  AVA MCP – Gmail Draft Architecture Pipeline
+## Architecture Overview
+
+
+Claude AI → MCP Tool Call → AVA Server → Gmail API → Draft Created
 
 ```plaintext
 ┌────────────────────────────┐
 │        Claude AI           │
-│        (MCP client)        │
+│       (MCP client)         │
 └────────────┬───────────────┘
              │  Tool Call: write_email_draft
              ▼
@@ -34,48 +37,44 @@ It integrates with the Gmail API using OAuth2 authentication, ensuring secure ac
              ▼
 ┌────────────────────────────┐
 │     Gmail Draft Created    │
-│  (Returns draft ID + meta) │
+│                            │
 └────────────────────────────┘
 ```
 
----
-
-##  Component Highlights
-
-- **Claude AI**: Sends structured tool calls via MCP (e.g., `write_email_draft`)
-- **MCP Server (AVA)**: Receives tool calls, loads Gmail credentials from `.env`, and handles logic via `gmail.py`
-- **Google Cloud Console**: Hosts the OAuth2 credentials (`credentials.json`) and authorizes access to the Gmail API
-- **Gmail API**: Receives the request and creates a draft in your Gmail account
+- **Claude AI**: Sends structured tool calls via MCP
+- **AVA Server**: Receives calls, loads credentials from `.env`, and handles logic via `gmail.py`
+- **Google Cloud Console**: Hosts OAuth2 credentials (`credentials.json`)
+- **Gmail API**: Creates draft and returns metadata
 
 ---
 
-##  Features
+## Features
 
--  MCP-compliant server using `FastMCP`
--  Gmail API integration via OAuth2
--  Secure credential handling via `.env`
--  Compatible with Claude and MCP Inspector
+- MCP-compliant server using `FastMCP`
+- Gmail API integration via OAuth2
+- Secure credential handling via `.env`
+- Compatible with Claude and MCP Inspector
 
 ---
 
-##  Project Structure
+## Project Structure
 
 ```
 mcp-email-draft/
-├── .env                    # Environment variables for Gmail credentials and sender email
-├── mcp-server-draft.py     # Main MCP server file exposing the write_email_draft tool
-├── gmail.py               # Gmail API logic: authentication and draft creation
-├── pyproject.toml         # Python project metadata and dependencies
-├── credentials.json       # OAuth2 client credentials from Google Cloud Console
-├── token.json             # Gmail API token generated after authentication
-├── README.md              # Project documentation (this file)
+├── .env                    # Gmail credentials and sender email
+├── mcp-server-draft.py     # MCP server exposing the tool
+├── gmail.py               # Gmail API logic
+├── pyproject.toml         # Project metadata and dependencies
+├── credentials.json       # OAuth2 client credentials
+├── token.json             # Gmail API token
+├── README.md              # Documentation
 ```
 
 ---
 
-##  Setup Instructions
+## Setup Instructions
 
-### 1. Clone or create the project folder
+### 1. Create project folder
 
 ```bash
 cd C:/Users/carll/Desktop
@@ -89,48 +88,30 @@ cd mcp-email-draft
 curl -Ls https://astral.sh/uv/install.sh | sh
 ```
 
-Or follow platform-specific instructions from the [official docs](https://docs.astral.sh/uv/getting-started/installation/).
+### 3. Install dependencies
 
-### 3. Install Python dependencies
+```bash
+uv pip install -r pyproject.toml
+```
+
+Or manually:
 
 ```bash
 uv pip install google-api-python-client google-auth-oauthlib python-dotenv mcp[cli]
 ```
 
-Or use `pyproject.toml`:
-
-```toml
-[project]
-name = "ava-email-draft"
-version = "0.1.0"
-requires-python = ">=3.12"
-dependencies = [
-    "google-api-python-client>=2.167.0",
-    "google-auth-oauthlib>=1.2.2",
-    "python-dotenv>=1.0.0",
-    "mcp[cli]>=1.6.0"
-]
-```
-
 ---
 
-##  Gmail API Setup
+## Gmail API Setup
 
 1. Go to [Google Cloud Console](https://console.cloud.google.com/auth/audience?project=ava-mcp-475222)
 2. Create OAuth credentials for a desktop app
-3. Download `credentials.json` and place it at:
-
-```
-C:\Users\carll\Desktop\mcp-email-draft
-```
-
+3. Download `credentials.json` and place it in the project root
 4. Run the server once to trigger OAuth flow and generate `token.json`
 
 ---
 
-##  .env File
-
-Create a `.env` file in the project root:
+## .env File
 
 ```env
 USER_EMAIL=carlloswattsnogueira@gmail.com
@@ -140,10 +121,9 @@ GOOGLE_TOKEN_PATH=C:/Users/carll/Desktop/mcp-email-draft/token.json
 
 ---
 
-##  Claude Integration
+## Claude Integration
 
-1. Go to [Claude Connectors](https://claude.ai/settings/connectors)
-2. Paste the following MCP server configuration:
+Go to [Claude Connectors](https://claude.ai/settings/connectors) and use:
 
 ```json
 {
@@ -163,34 +143,25 @@ GOOGLE_TOKEN_PATH=C:/Users/carll/Desktop/mcp-email-draft/token.json
 
 ---
 
-##  Usage Example
+## Usage Example
 
-Once Claude is connected, use this prompt:
-
-> Use the `write_email_draft` tool with the following parameters:  
-> - `recipient_email`: `"carllos@example.com"`  
-> - `subject`: `"Follow-up on our meeting"`  
-> - `body`: `"Hi Carllos, thank you again for your time today. Looking forward to the next steps!"`
+```json
+{
+  "recipient_email": "carllos@example.com",
+  "subject": "Follow-up on our meeting",
+  "body": "Hi Carllos, thank you again for your time today. Looking forward to the next steps!"
+}
+```
 
 Claude will return the Gmail draft ID and metadata.
 
 ---
 
-##  Credentials
-
-This project uses Gmail OAuth2 credentials stored locally in:
-credentials.json 
-token.json 
-.env
-
-
-These files are **excluded from version control** and must be created manually by each user. 
----
-
-##  License
+## License
 
 This project is for demonstration and evaluation purposes only.  
 No affiliation with Google or Anthropic.
-
 ```
+
+
 
