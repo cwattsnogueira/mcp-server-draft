@@ -1,6 +1,3 @@
-##  `README.md`
-
-```markdown
 # AVA MCP Server – Gmail Draft Tool
 
 This project implements a minimal [Model Context Protocol (MCP)](https://github.com/modelcontextprotocol/mcp) server named **AVA**, exposing a single tool: `write_email_draft`.
@@ -51,9 +48,6 @@ It integrates with the Gmail API using OAuth2 authentication, ensuring secure ac
 - **Gmail API**: Receives the request and creates a draft in your Gmail account
 
 ---
-
-Let me know if você quiser essa arquitetura em formato de imagem para usar em slides, Loom ou GitHub — posso gerar isso para você também!
-
 
 ##  Features
 
