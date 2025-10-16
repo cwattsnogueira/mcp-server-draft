@@ -1,6 +1,6 @@
 # AVA MCP Server – Gmail Draft Tool
 
-This project implements a minimal [Model Context Protocol (MCP)](https://github.com/modelcontextprotocol/mcp) server named **AVA**, exposing a single tool: `write_email_draft`.
+This project implements a minimal [Model Context Protocol (MCP)] server named **AVA**, exposing a single tool: `write_email_draft`.
 
 The tool is specifically designed to create **Gmail drafts**, allowing AI agents like Claude to generate structured email content and save it directly to your Gmail account — without sending anything. This enables safe, reviewable automation of email workflows, such as follow-ups, summaries, or outreach messages.
 
