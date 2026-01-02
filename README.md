@@ -154,6 +154,7 @@ Go to [Claude Connectors](https://claude.ai/settings/connectors) and use:
 ```
 
 Claude will return the Gmail draft ID and metadata.
+Next: Using Discord
 
 ---
 
